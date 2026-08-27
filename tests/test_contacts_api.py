@@ -19,6 +19,16 @@ def test_create_contact(client, payload):
     assert body["created_at"] and body["updated_at"]
 
 
+def test_photo_round_trip_and_validation(client, payload):
+    photo = "data:image/png;base64,iVBORw0KGgo="
+    created = client.post(BASE, json={**payload, "photo": photo})
+    assert created.status_code == 201
+    assert created.json()["photo"] == photo
+
+    invalid = client.post(BASE, json={**payload, "email": "bad-photo@example.com", "photo": "javascript:alert(1)"})
+    assert invalid.status_code == 422
+
+
 def test_create_requires_valid_email(client, payload):
     response = client.post(BASE, json={**payload, "email": "not-an-email"})
     assert response.status_code == 422
